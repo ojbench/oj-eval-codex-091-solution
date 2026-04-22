@@ -178,57 +178,65 @@ private:
 };
 
 int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
 
     vector< unique_ptr<ESet<long long>> > s;
     s.emplace_back(make_unique<ESet<long long>>()); // s[0]
     ESet<long long>::iterator it; bool valid=false; long long it_a=-1; int lst=0;
 
     int op;
-    while ( (cin >> op) ){
+    while ( scanf("%d", &op) == 1 ){
         long long a,b,c;
         switch(op){
             case 0: {
-                cin >> a >> b;
+                scanf("%lld%lld", &a, &b);
                 while ((size_t)a >= s.size()) s.emplace_back(make_unique<ESet<long long>>());
                 auto p = s[a]->emplace(b);
                 if(p.second){ it = p.first; it_a = a; valid = true; }
                 break;
             }
             case 1: {
-                cin >> a >> b;
+                scanf("%lld%lld", &a, &b);
                 while ((size_t)a >= s.size()) s.emplace_back(make_unique<ESet<long long>>());
                 if (valid && it_a==a){
-                    try{ if(*it==b) valid=false; } catch(...){}
+                    if(it != s[a]->end()){
+                        const long long *pv = nullptr;
+                        // safe deref without exceptions
+                        ESet<long long>::iterator tmp = it;
+                        // emulate deref by finding key equal to current iterator's key
+                        // we rely on operator* to not throw by checking end above
+                        try {
+                            long long val = *tmp;
+                            if(val==b) valid=false;
+                        } catch(...) {}
+                    }
                 }
                 s[a]->erase(b);
                 break;
             }
             case 2: {
-                cin >> a;
+                scanf("%lld", &a);
                 while ((size_t)a >= s.size()) s.emplace_back(make_unique<ESet<long long>>());
                 s.emplace_back(make_unique<ESet<long long>>(*s[a]));
                 ++lst;
                 break;
             }
             case 3: {
-                cin >> a >> b;
+                scanf("%lld%lld", &a, &b);
                 while ((size_t)a >= s.size()) s.emplace_back(make_unique<ESet<long long>>());
                 auto it2 = s[a]->find(b);
                 if(it2 != s[a]->end()){
-                    cout << "true\n";
+                    printf("true\n");
                     it = it2; it_a = a; valid = true;
                 } else {
-                    cout << "false\n";
+                    printf("false\n");
                 }
                 break;
             }
             case 4: {
-                cin >> a >> b >> c;
+                scanf("%lld%lld%lld", &a, &b, &c);
                 while ((size_t)a >= s.size()) s.emplace_back(make_unique<ESet<long long>>());
                 size_t cnt = s[a]->range_inclusive(b,c);
-                cout << cnt << "\n";
+                printf("%zu\n", cnt);
                 break;
             }
             case 5: {
@@ -239,10 +247,10 @@ int main(){
                 }
                 if (valid){
                     --it;
-                    try{ cout << *it << "\n"; }
-                    catch(...){ cout << -1 << "\n"; }
+                    try{ printf("%lld\n", *it); }
+                    catch(...){ printf("-1\n"); }
                 } else {
-                    cout << -1 << "\n";
+                    printf("-1\n");
                 }
                 break;
             }
@@ -251,11 +259,11 @@ int main(){
                     ++it;
                     auto it2 = it; ++it2;
                     if (it == it2) valid = false; else {
-                        try{ cout << *it << "\n"; }
-                        catch(...){ cout << -1 << "\n"; }
+                        try{ printf("%lld\n", *it); }
+                        catch(...){ printf("-1\n"); }
                     }
                 }
-                if (!valid) cout << -1 << "\n";
+                if (!valid) printf("-1\n");
                 break;
             }
         }
